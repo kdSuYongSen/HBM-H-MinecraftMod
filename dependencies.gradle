@@ -33,9 +33,15 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
+configurations.configureEach {
+    // GTNH 构建脚本 2.0.33 自动注入的库，本机 Windows Defender 会误报拦截，且本 mod 源码未引用
+    exclude group: 'com.github.GTNewHorizons', module: 'GTNHExtLib'
+}
+
 dependencies {
     //runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
 
-    // HBM's Nuclear Tech Mod 1.0.27 —— 反混淆后作为开发期依赖/源码参考
-    devOnlyNonPublishable(rfg.deobf(project.files('OriginalMod/HBM-NTM-.1.0.27_X5863.jar')))
+    // HBM 源码内的可选集成，编译期需要
+    compileOnly("com.github.GTNewHorizons:OpenComputers:1.13.1-GTNH:dev")
+    compileOnly("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-999-GTNH:dev")
 }

@@ -1,0 +1,60 @@
+package com.hbm.tileentity.machine;
+
+import com.hbm.util.ContaminationUtil;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+
+public class TileEntityDemonLamp extends TileEntity {
+   public void updateEntity() {
+      if (!this.worldObj.isRemote) {
+         this.radiate(this.worldObj, this.xCoord, this.yCoord, this.zCoord);
+      }
+   }
+
+   private void radiate(World world, int x, int y, int z) {
+      float rads = 100000.0F;
+      double range = 25.0;
+
+      for (EntityLivingBase e : world.getEntitiesWithinAABB(
+         EntityLivingBase.class, AxisAlignedBB.getBoundingBox(x + 0.5, y + 0.5, z + 0.5, x + 0.5, y + 0.5, z + 0.5).expand(range, range, range)
+      )) {
+         Vec3 vec = Vec3.createVectorHelper(e.posX - (x + 0.5), e.posY + e.getEyeHeight() - (y + 0.5), e.posZ - (z + 0.5));
+         double len = vec.lengthVector();
+         vec = vec.normalize();
+         float res = 0.0F;
+
+         for (int i = 1; i < len; i++) {
+            int ix = (int)Math.floor(x + 0.5 + vec.xCoord * i);
+            int iy = (int)Math.floor(y + 0.5 + vec.yCoord * i);
+            int iz = (int)Math.floor(z + 0.5 + vec.zCoord * i);
+            res += world.getBlock(ix, iy, iz).getExplosionResistance(null);
+         }
+
+         if (res < 1.0F) {
+            res = 1.0F;
+         }
+
+         float var20 = rads / res;
+         var20 /= (float)(len * len);
+         ContaminationUtil.contaminate(e, ContaminationUtil.HazardType.RADIATION, ContaminationUtil.ContaminationType.CREATIVE, var20);
+         if (len < 2.0) {
+            e.attackEntityFrom(DamageSource.inFire, 100.0F);
+         }
+      }
+   }
+
+   public AxisAlignedBB getRenderBoundingBox() {
+      return TileEntity.INFINITE_EXTENT_AABB;
+   }
+
+   @SideOnly(Side.CLIENT)
+   public double getMaxRenderDistanceSquared() {
+      return 65536.0;
+   }
+}
