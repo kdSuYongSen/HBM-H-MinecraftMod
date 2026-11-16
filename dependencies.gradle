@@ -35,4 +35,7 @@
  */
 dependencies {
     //runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
+
+    // HBM's Nuclear Tech Mod 1.0.27 —— 反混淆后作为开发期依赖/源码参考
+    devOnlyNonPublishable(rfg.deobf(project.files('OriginalMod/HBM-NTM-.1.0.27_X5863.jar')))
 }
