@@ -1,4 +1,4 @@
-package com.myname.mymodid;
+package com.hbm.hashup;
 
 import java.io.File;
 

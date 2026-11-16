@@ -1,4 +1,4 @@
-package com.myname.mymodid;
+package com.hbm.hashup;
 
 public class ClientProxy extends CommonProxy {
 
