@@ -12,6 +12,9 @@ public class Config {
     /** 音频设备热插拔修复（拔插耳机后自动重连声音）。 */
     public static boolean audioFixEnabled = true;
 
+    /** 优先用 ALC_SOFT_reopen_device 做无缝切换；不可用时自动降级为重建声音系统。 */
+    public static boolean softReopenEnabled = true;
+
     public static void synchronizeConfiguration(File configFile) {
         Configuration configuration = new Configuration(configFile);
 
@@ -24,6 +27,13 @@ public class Config {
             audioFixEnabled,
             "Re-initialise the OpenAL sound system when audio devices are plugged/unplugged during gameplay. "
                 + "Enable this if sound stops working after switching headphones.");
+
+        softReopenEnabled = configuration.getBoolean(
+            "softReopenEnabled",
+            Configuration.CATEGORY_GENERAL,
+            softReopenEnabled,
+            "Prefer the ALC_SOFT_reopen_device OpenAL extension for seamless device switching (keeps currently "
+                + "playing sounds). Falls back to rebuilding the sound system if the extension is unavailable.");
 
         if (configuration.hasChanged()) {
             configuration.save();

@@ -1,6 +1,7 @@
 package com.hbm.hashup;
 
 import com.hbm.hashup.audio.AudioDeviceFixer;
+import com.hbm.hashup.audio.AudioReloadGuiHandler;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -16,7 +17,9 @@ public class ClientProxy extends CommonProxy {
             FMLCommonHandler.instance()
                 .bus()
                 .register(new AudioDeviceFixer());
-            HashUP.LOG.info("[audio] device hot-plug fixer registered");
+            // GuiScreenEvent 走 Forge 事件总线，不是 FML bus
+            AudioReloadGuiHandler.register();
+            HashUP.LOG.info("[audio] device hot-plug fixer + options-screen reload button registered");
         }
     }
 }

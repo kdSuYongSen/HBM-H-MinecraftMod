@@ -44,4 +44,8 @@ dependencies {
     // HBM's Nuclear Tech 1.0.27 —— 硬前置。反混淆后仅用于编译期引用 HBM 的类，
     // 运行时会用玩家实际安装的 HBM，不会被打进本 mod 的 jar。
     devOnlyNonPublishable(rfg.deobf(project.files('OriginalMod/HBM-NTM-.1.0.27_X5863.jar')))
+
+    // JNA：alcReopenDeviceSOFT 无缝音频切换需要按符号名解析 OpenAL 扩展函数。
+    // 不 relocate（Audio 代码按 com.sun.jna 原始类名反射调用），不 minimize。
+    shadowImplementation("net.java.dev.jna:jna:5.6.0")
 }
