@@ -150,3 +150,112 @@ RoR 是**开放接口 + 字符串协议**，扩展时完全不需要 Mixin：
 
 真正需要 Mixin 的只有两处：想改 `RTTYSystem` 的广播语义（比如去掉数值累加），
 或者想给已有机器补 `runRORFunction` 分支。
+
+## 6. 卫星的 RoR 指令全集
+
+卫星本身不是方块，RoR 的入口只有一个：**卫星链路方块** `TileEntityMachineSatLink`。
+它把"频道里的字符串"翻译成"发给某颗卫星的命令数组"。
+
+### 6.1 链路层（SatLink 暴露的 ROR 接口）
+
+`getFunctionInfo()` 原文：
+
+```java
+{"VAL:connected", "VAL:freq", "VAL:rx", "VAL:type",
+ "FUN:setfreq!freq", "FUN:tx!payload", "FUN:txrx!return freq:payload"}
+```
+
+| 指令 | 参数 | 作用 |
+|---|---|---|
+| `VAL:connected` | — | 链路是否已连上卫星，返回 `TRUE`/`FALSE` |
+| `VAL:freq` | — | 当前频率（0–100000） |
+| `VAL:type` | — | 该频率上卫星的类型标识 |
+| `VAL:rx` | — | 该卫星上一次命令的回应（`SatelliteBase.tx`） |
+| `FUN:setfreq` | `freq` | 设置监听频率，`IRORInteractive.parseInt(freq, 0, 100000)` |
+| `FUN:tx` | `payload` | 向该频率的卫星发送命令 |
+| `FUN:txrx` | `returnFreq` + `payload` | 发送命令并把卫星回应广播到 `returnFreq` 频道 |
+
+**payload 的分词规则**（`FUN:tx` 的实现）：
+
+```java
+String[] cmd = String.join(":", params).split(" ");
+sat.onCommand(world, cmd);          // cmd[0] 是命令名，其余是参数
+```
+
+也就是说 ROR 层用 `!` 分隔函数名与参数、`:` 分隔 ROR 参数，但**卫星命令内部用空格分词**。
+实际写法举例：
+
+```
+FUN:tx!settarget 1200 -340         → cmd = [settarget, 1200, -340]
+FUN:tx!survey                      → cmd = [survey]
+FUN:txrx!my_channel:count          → 发送 count，并把结果广播到 my_channel
+```
+
+`tx` 与 `txrx` 都会在世界里触发一次 `RadioRayScan` 事件（"RADIO_WAVES"，半径 300），
+也就是发卫星命令本身是会被探测到的。
+
+### 6.2 所有卫星通用指令（`SatelliteBase.onCommandTarget`）
+
+| 命令 | 参数 | 作用 |
+|---|---|---|
+| `settarget` | `x z` 或 `x <任意> z` | 设置目标点（4 个参数时取第 2、4 个） |
+| `gettarget` | — | 返回 `"x;z"` |
+| `gettargetx` | — | 返回目标的 x |
+| `gettargetz` | — | 返回目标的 z |
+
+坐标解析用 `IRORInteractive.parseInt`，非法值抛 `RORFunctionException` 并被吞掉，命令静默失效。
+
+### 6.3 各卫星专属指令
+
+| 卫星（`VAL:type`） | 命令 | 说明 |
+|---|---|---|
+| **DeathRay**<br>`ORBITAL_FUN_PLATFORM_:)` | `fire` | 对目标点开火（`deathBlast`） |
+| | `canfire` | 冷却是否结束，`tx` 返回 `TRUE`/`FALSE` |
+| **PrecisionLaser**<br>`ORBITAL_TATOO_REMOVER` | `fire` | 开火 |
+| | `canfire` | 冷却状态 |
+| | `setentitytarget` | 以实体为目标 |
+| **Horizons**<br>`PAYLOAD_UNKNOWN` | `fire` | 触发地平线打击 |
+| | `settarget` | 覆写基类目标设置 |
+| **Detector**<br>`UWB_EMISSION_DETECTOR` | `survey` | 扫描辐射爆发（限定当前维度） |
+| | `count` | 爆发数量 |
+| | `gettype <i>` | 第 i 个爆发的强度等级 |
+| | `getposition <i>` | 第 i 个爆发坐标，`"x;z"` |
+| **Mapper**<br>`NOT_A_SPY_SATELLITE_:)` | `targetloaded` | 目标区块是否已加载，`TRUE`/`FALSE` |
+| | `getsmog` | 目标点烟尘污染值（向上取整） |
+| | `spotplayers` | 半径 250 格内暴露在地表的玩家名，`;` 连接，无则 `NONE` |
+| | `findplayer <name>` | 在同样范围内查找指定玩家 |
+| **Radar**<br>`LEO_RADAR` | `survey` | 以目标点为圆心、半径 1000 格扫描实体 |
+| | `filter <类名片段>` | 按实体类名小写包含关系过滤 |
+| | `count` | 过滤后数量 |
+| | `gettargetid <i>` | 第 i 个结果的实体 ID |
+| | `getname <i>` | 第 i 个结果的名称 |
+| | `getposition <i>` | 第 i 个结果的坐标 |
+| **RayScan**<br>`NB_RAY_SCANNER` | `survey` | 射线扫描 |
+| | `count` | 结果数量 |
+| | `getinfo <i>` | 第 i 条结果信息 |
+| | `getposition <i>` | 第 i 条结果坐标 |
+| **Relay**<br>`DIMENSIONAL_RELAY` | `relay <dim> <channel> <消息...>` | 跨维度中继：把剩余参数以空格拼回字符串，广播到目标维度的频道 |
+
+### 6.4 没有 RoR 指令的卫星
+
+`SatelliteMiner`（`ASTEROID_MINER`）、`SatelliteLunarMiner`（`LUNAR_MINER`）、
+`SatelliteScanner`（`DEPTH_SCANNER`）、`SatelliteScience`（`SCIENCE_PROBE`）、
+`SatelliteResonator`（`XEN_RELAY`）都没有覆写 `onCommandImpl`，继承的是空实现，
+所以**对它们发任何命令都无效**——它们靠 cargo / 自动作业运行。
+
+### 6.5 一个完整例子
+
+用接收器把命令送出去，用另一个频道收回应：
+
+```
+1) Controller 监听频道 cmd_ch，背后放 SatLink
+2) 某处向 cmd_ch 广播字符串 "setfreq!88"
+   → SatLink.runRORFunction("FUN:setfreq", ["88"])
+3) 向 cmd_ch 广播 "tx!survey"
+   → 卫星执行 survey
+4) 再广播 "txrx!radar_out:count"
+   → 卫星返回数量，结果被广播到 radar_out 频道
+5) Reader/Receiver 从 radar_out 读到数字
+```
+
+注意 ROR 参数里不能出现空格以外的分隔冲突：命令与参数之间用空格，ROR 的 `:` 只用于 `txrx` 的频道分隔。

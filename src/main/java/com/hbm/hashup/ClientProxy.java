@@ -1,6 +1,22 @@
 package com.hbm.hashup;
 
+import com.hbm.hashup.audio.AudioDeviceFixer;
+
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+
 public class ClientProxy extends CommonProxy {
 
-    // 客户端专属逻辑（渲染注册、HUD、按键）写这里，务必调用 super。
+    @Override
+    public void preInit(FMLPreInitializationEvent event) {
+        super.preInit(event);
+
+        // 音频设备热插拔修复：只在客户端注册（AudioDeviceFixer 标注了 @SideOnly(CLIENT)）
+        if (Config.audioFixEnabled) {
+            FMLCommonHandler.instance()
+                .bus()
+                .register(new AudioDeviceFixer());
+            HashUP.LOG.info("[audio] device hot-plug fixer registered");
+        }
+    }
 }
