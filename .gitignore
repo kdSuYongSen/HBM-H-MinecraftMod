@@ -115,3 +115,6 @@ OriginalMod/HBM-NTM-*.jar
 
 # HBM 上游源码/资源参考（不参与编译，来源于 OriginalMod/ 反编译产物）
 reference/
+
+# 运行时调试产物（mixin 导出等）
+run/.mixin.out/
