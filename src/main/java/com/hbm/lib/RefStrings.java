@@ -1,9 +1,0 @@
-package com.hbm.lib;
-
-public class RefStrings {
-   public static final String MODID = "hbmhashup";
-   public static final String NAME = "HBM-HashUP";
-   public static final String VERSION = Tags.VERSION;
-   public static final String CLIENTSIDE = "com.hbm.main.ClientProxy";
-   public static final String SERVERSIDE = "com.hbm.main.ServerProxy";
-}

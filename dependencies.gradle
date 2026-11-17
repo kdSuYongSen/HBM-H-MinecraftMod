@@ -41,7 +41,7 @@ configurations.configureEach {
 dependencies {
     //runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
 
-    // HBM 源码内的可选集成，编译期需要
-    compileOnly("com.github.GTNewHorizons:OpenComputers:1.13.1-GTNH:dev")
-    compileOnly("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-999-GTNH:dev")
+    // HBM's Nuclear Tech 1.0.27 —— 硬前置。反混淆后仅用于编译期引用 HBM 的类，
+    // 运行时会用玩家实际安装的 HBM，不会被打进本 mod 的 jar。
+    devOnlyNonPublishable(rfg.deobf(project.files('OriginalMod/HBM-NTM-.1.0.27_X5863.jar')))
 }

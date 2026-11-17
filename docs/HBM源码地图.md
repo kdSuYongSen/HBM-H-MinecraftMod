@@ -1,5 +1,9 @@
 # HBM-HashUP 源码地图
 
+> 2026-11-17 更新：本工程已改为**扩展式（方案 A）**，HBM 源码不再参与编译，
+> 已移到 `reference/hbm-src/`（资源在 `reference/hbm-assets/`），仅作写 Mixin 时的对照。
+> 本文件仍然有效，作为阅读 HBM 代码的导航图，只是文中 `src/main/java/...` 的路径请替换为 `reference/hbm-src/...`。
+
 上游：Hbm's Nuclear Tech 1.0.27_X5863（MC 1.7.10 / Forge 10.13.4.1614）
 本工程：GTNH ExampleMod 1.7.10 骨架 + 上游源码整体搬入，包名保持 `com.hbm` 不变。
 
