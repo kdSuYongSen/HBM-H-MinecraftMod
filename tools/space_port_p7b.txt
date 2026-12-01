@@ -1,0 +1,15 @@
+# P7b：§7 尾巴 —— 界面/屏幕类 + 反物质核弹
+# 清单路径相对 OriginalMod/Space/decompiled
+
+# 反物质核弹（方块 + TE + 容器 + GUI + TESR）
+com/hbm/blocks/bomb/NukeAntimatter.java
+com/hbm/tileentity/bomb/TileEntityAntimatter.java
+com/hbm/inventory/container/ContainerNukeAntimatter.java
+com/hbm/inventory/gui/GUINukeAntimatter.java
+com/hbm/render/tileentity/RenderAntimatter.java
+
+# 卫星接口界面（GUI + 物品 + 网络包）
+com/hbm/inventory/gui/GUIScreenSatInterface.java
+com/hbm/items/tool/ItemSatInterface.java
+com/hbm/packet/toclient/SatPanelPacket.java
+com/hbm/packet/toserver/SatLaserPacket.java

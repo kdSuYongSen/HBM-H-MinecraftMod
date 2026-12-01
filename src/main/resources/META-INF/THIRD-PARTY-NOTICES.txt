@@ -1,0 +1,114 @@
+HBM-HashUP - 第三方组件声明 / Third-Party Notices
+=================================================
+
+HBM-HashUP 以 GNU General Public License v3.0 发布。
+完整 GPL-3.0 文本见本 jar 内 META-INF/HBM-HashUP-LICENSE.txt（与项目根 LICENSE 相同）。
+
+本 jar 内嵌了以下第三方组件，版权归原作者所有，按各自许可证分发。
+This jar bundles the following third-party components, each under its own license.
+
+1) CoreTweaks
+   Copyright (c) 2021 makamys (GTNewHorizons fork)
+   License : MIT
+   Source  : https://github.com/GTNewHorizons/CoreTweaks
+   位置    : makamys/coretweaks/**
+   修改    : 移除独立 @Mod 容器，改由 HBM-HashUP 统一容器驱动；coremod 入口包装为
+             asm.HashUPCorePlugin；Mixin 配置合并进 MANIFEST 的 MixinConfigs。
+
+2) Neodymium
+   Copyright (C) 2022 makamys
+   License : GNU Lesser General Public License, version 3 only
+   Source  : https://github.com/makamys/Neodymium
+   位置    : makamys/neodymium/**
+   修改    : 移除独立 @Mod 容器；增加渲染距离开关与相关 Mixin；配置改由
+             com.kdsys.reactionindustry.config.RIOptions 驱动。
+   LGPL 全文: META-INF/licenses/LGPL-3.0.txt；其引用的 GPL-3.0 见 META-INF/HBM-HashUP-LICENSE.txt。
+   依据 LGPL-3.0，本项目完整源码随发行提供（项目仓库或 -sources.jar），
+   你可以用修改后的 Neodymium 重新构建本项目。
+
+3) MCLib（仅 makamys.mclib.core）
+   Copyright (c) makamys
+   License : The Unlicense
+   Source  : https://github.com/makamys/MCLib
+   说明    : 其中 makamys.mclib.ccl 包为 LGPL-2.1，构建时已裁剪，未包含在本 jar 中。
+
+4) ReactionIndustry 配置/预加载组件
+   Copyright (c) 2026 kdSYS
+   License : MIT
+   位置    : com/kdsys/reactionindustry/**
+
+5) Kryo 5  (含 ASM / ReflectASM / MinLog)
+   Copyright (c) 2014-2023, Esoteric Software LLC
+   License : BSD 3-Clause
+   Source  : https://github.com/EsotericSoftware/kryo
+   位置    : com/esotericsoftware/**
+
+6) JNA
+   Copyright (c) Native Access project
+   License : LGPL-2.1 or later, or Apache-2.0 (dual)
+   位置    : com/sun/jna/**
+   本项目按 LGPL-2.1 使用；全文见 META-INF/LGPL2.1。
+
+7) Objenesis
+   Copyright 2006-2022 Joe Walnes, Henri Tremblay, Leonardo Mesquita
+   License : Apache-2.0
+   位置    : org/objenesis/**
+   全文见 META-INF/AL2.0。
+
+8) BetterFPS（三角运算算法移植 / math algorithms ported）
+   Copyright (c) 2015 Guilherme Chaguri
+   License : GNU Lesser General Public License v2.1
+   Source  : https://github.com/Guichaguri/BetterFps
+   位置    : com/hbm/hashup/perf/MathAlgorithm.java（算法移植，非整包内嵌）
+   修改    : 仅移植 me.guichaguri.betterfps.math 下的 7 种 sin/cos 算法，改写为枚举并接入
+             Mixin；Taylor 算法补充 [-pi, pi] 范围归约（原版角度稍大即发散）；
+             去掉原版安装器与 GUI。
+   全文    : META-INF/licenses/LGPL-2.1.txt
+   依据 LGPL-2.1 第 6 条，本项目完整源码随发行提供，算法部分同样可按 LGPL-2.1 单独取用。
+
+API 占位（非第三方代码 / project-authored stubs）
+------------------------------------------------
+com/falsepattern/falsetweaks、com/falsepattern/rple、com/falsepattern/triangulator
+下的 4 个类是本项目编写的空 API 占位符，对应可选 mod 的编译期接口，不含第三方实现代码；
+运行时由已安装的对应 mod 提供真实类。
+
+运行期依赖、未打包 / Runtime dependencies (NOT bundled)
+------------------------------------------------------
+Hbm's Nuclear Tech (modid: hbm)
+  Copyright : HbMinecraft 及贡献者
+  License   : GPL-3.0
+  Source    : https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
+  说明      : 本项目是它的 addon，硬依赖；不打包其代码或资源。
+
+UniMixins
+  License : The Unlicense（module-spongemixins / module-gtnhmixins 为 LGPL-3.0，
+            module-mixinbooterlegacy 为 LGPL-2.1）
+  Source  : https://github.com/LegacyModdingMC/UniMixins
+  说明    : 提供 org.spongepowered.asm 运行时，必须与本模组一起安装。
+
+9) Inventory Tweaks 1.59（背包整理移植）
+   Copyright (c) 2011-2013 Marwane Kalam-Alami（Jimeo Wan）；Kobata 及贡献者
+   License : MIT
+   Source  : https://github.com/Kobata/inventory-tweaks
+   位置    : com/hbm/hashup/invtweaks/**
+   修改    : 按 1.59-dev-152 反编译源码逐类移植。去掉上游 coremod（ContainerTransformer /
+             FMLPlugin / 访问转换器 invtweaks_at.cfg），容器识别改运行期反射，GUI 受保护字段
+             改用 Mixin 访问器；去掉上游自建网络频道与「服务器协作」整理通道（排序一律走原版
+             windowClick）；去掉上游 @Mod 容器与 GUI 工厂，改由本模组生命周期驱动；配置与分类树
+             落在 config/hbmhashup/invtweaks/；新增中键「复制优先」与「检测到独立版时让位」。
+
+构建脚手架、未打包 / Build tooling (NOT bundled)
+-----------------------------------------------
+GTNewHorizons ExampleMod 1.7.10 与 GTNHGradle
+  License : LGPL-3.0
+  Source  : https://github.com/GTNewHorizons/ExampleMod1.7.10
+
+许可证全文位置 / Full license texts
+----------------------------------
+  GPL-3.0  : META-INF/HBM-HashUP-LICENSE.txt
+  LGPL-3.0 : META-INF/licenses/LGPL-3.0.txt
+  LGPL-2.1 : META-INF/licenses/LGPL-2.1.txt（BetterFPS）；JNA 自带 META-INF/LGPL2.1
+  Apache-2.0 : META-INF/AL2.0
+  MIT / BSD-3-Clause 全文见项目根 THIRD-PARTY-NOTICES.md
+
+本声明按「尽力准确」原则编写；如与上游许可证原文有出入，以上游原文为准。

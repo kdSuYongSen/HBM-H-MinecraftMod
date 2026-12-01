@@ -1,0 +1,16 @@
+# 星球世界生成/掉落引用的零散物品
+divine_shard
+saltleaf
+leaf_rubber
+leaf_pet
+paraffin_seeds
+teaseeds
+strawberry
+mint_leaves
+bean_raw
+tea_leaf
+swarm_member
+full_drive
+hard_drive
+woodemium_briquette
+transporter_linker

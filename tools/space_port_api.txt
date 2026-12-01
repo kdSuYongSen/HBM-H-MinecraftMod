@@ -1,0 +1,3 @@
+# api/hbm 下的小型接口（Space 新增或改过的）
+api/hbm/entity/IRadiationImmune.java
+api/hbm/entity/ISuffocationImmune.java

@@ -1,0 +1,26 @@
+# What's new
+
+- Added inventory sorting (a 1:1 port of Inventory Tweaks 1.59, MIT licensed)
+- Press R to sort the player inventory, middle-click to sort a container
+- Four layouts: default / horizontal / vertical / even stacks; chests get h v s buttons
+- Items are ordered by the item tree; sorting rules can pin categories to fixed slots
+- Auto-refill: broken tools or empty stacks are replaced from the inventory
+- Shortcuts: Ctrl (one), Ctrl+Shift (all of a kind), Space (everything), arrows, Alt (drop)
+
+# Middle click copies first
+
+- In the creative inventory middle click still copies the item
+- In creative mode, middle-clicking a slot that holds an item copies it instead of sorting
+- Sorting only happens in survival, or when the cursor is over an empty slot
+- If the standalone Inventory Tweaks mod is installed this module steps aside entirely
+
+# Fixes
+
+- The "which slot is under the mouse" test now uses the current cursor position
+  It used to read the last mouse event's coordinates, which go stale on frames without input
+
+# Notes
+
+- Scroll this page with the mouse wheel, arrow keys or PageUp / PageDown
+- Rules and the item tree live in config/hbmhashup/invtweaks/ and can be edited as plain text
+- To disable middle-click sorting or the copy priority, see the inventory_sorting section in hbmhashup.cfg

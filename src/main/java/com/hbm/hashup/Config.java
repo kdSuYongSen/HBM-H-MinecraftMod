@@ -35,6 +35,15 @@ public class Config {
             "Prefer the ALC_SOFT_reopen_device OpenAL extension for seamless device switching (keeps currently "
                 + "playing sounds). Falls back to rebuilding the sound system if the extension is unavailable.");
 
+        // 无限堆叠（堆叠上限 + NBT / 网络层的大数量扩展）
+        com.hbm.hashup.stack.StackOptions.synchronize(configuration);
+
+        // 移动光源（手持照明灯）
+        com.hbm.hashup.light.LightOptions.synchronize(configuration);
+
+        // 背包整理（Inventory Tweaks 1.59 的移植，Forge 侧只管总开关与中键策略）
+        com.hbm.hashup.invtweaks.InvTweaksOptions.synchronize(configuration);
+
         if (configuration.hasChanged()) {
             configuration.save();
         }

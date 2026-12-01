@@ -1,0 +1,207 @@
+{
+    "alarm.ping": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "alarm/alarmping",
+                "stream": false
+            }
+        ]
+    },
+    "block.dysonBeam": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "block/dysonBeam",
+                "stream": false
+            }
+        ]
+    },
+    "block.hatchImpact": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/bombimpact",
+                "stream": false
+            }
+        ]
+    },
+    "block.hatchOpen": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/bomb_open",
+                "stream": false
+            }
+        ]
+    },
+    "entity.bfashoot": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/bfa_shoot",
+                "stream": false
+            }
+        ]
+    },
+    "entity.rocketFlyHeavy": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/rocketFlyHeavy",
+                "stream": false
+            }
+        ]
+    },
+    "entity.rocketFlyLight": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/rocketFlyLight",
+                "stream": false
+            }
+        ]
+    },
+    "entity.rocketIgnition": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/rocketIgnition",
+                "stream": false
+            }
+        ]
+    },
+    "entity.rocketStage": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/rocketStage",
+                "stream": false
+            }
+        ]
+    },
+    "misc.fireflash": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "misc/flashfire",
+                "stream": false
+            }
+        ]
+    },
+    "misc.htrfstart": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/htrstart",
+                "stream": false
+            }
+        ]
+    },
+    "misc.htrloop": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/htrloop",
+                "stream": false
+            }
+        ]
+    },
+    "misc.htrstart": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/htr3start",
+                "stream": false
+            }
+        ]
+    },
+    "misc.htrstop": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/htrstop",
+                "stream": false
+            }
+        ]
+    },
+    "misc.impact": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "misc/cenimp",
+                "stream": false
+            }
+        ]
+    },
+    "misc.lpwloop": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/lpwloop",
+                "stream": false
+            }
+        ]
+    },
+    "misc.lpwstart": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/lpw2start",
+                "stream": false
+            }
+        ]
+    },
+    "misc.lpwstop": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/lpwstop",
+                "stream": false
+            }
+        ]
+    },
+    "misc.rumble": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "misc/rumble",
+                "stream": false
+            }
+        ]
+    },
+    "misc.spincharge": {
+        "category": "block",
+        "sounds": [
+            {
+                "name": "misc/spincharge",
+                "stream": false
+            }
+        ]
+    },
+    "misc.spinshot": {
+        "category": "block",
+        "sounds": [
+            "misc/spinshot1",
+            "misc/spinshot2"
+        ]
+    },
+    "entity.beep": {
+        "category": "hostile",
+        "sounds": [
+            {
+                "name": "footsteps/deepbeep",
+                "stream": false
+            }
+        ]
+    },
+    "entity.bfatalk": {
+        "category": "player",
+        "sounds": [
+            {
+                "name": "entity/bfa_talk",
+                "stream": false
+            }
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "com.hbm.hashup.mixin.nei",
+  "refmap": "mixins.hbmhashup.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinNEIServerUtils"
+  ],
+  "client": [
+    "MixinNEIConfig"
+  ],
+  "server": []
+}

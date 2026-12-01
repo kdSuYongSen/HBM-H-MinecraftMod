@@ -27,7 +27,19 @@ public final class AudioReloadGuiHandler {
     private static final int BUTTON_ID = 0x4A17;
     private static final String LABEL = "Reload Audio";
 
+    /** 最近一次点击的按钮，重建结束后据此恢复文字。 */
+    private static GuiButton lastButton;
+
     private AudioReloadGuiHandler() {}
+
+    /** 重建完成（或失败）后恢复按钮文字，避免一直停在 "Reloading..."。 */
+    static void notifyReloadFinished() {
+        GuiButton button = lastButton;
+        lastButton = null;
+        if (button != null) {
+            button.displayString = LABEL;
+        }
+    }
 
     /** 注册到 Forge 事件总线（GuiScreenEvent 由 MinecraftForge.EVENT_BUS 发布）。 */
     public static void register() {
@@ -49,12 +61,16 @@ public final class AudioReloadGuiHandler {
         for (Object o : buttonList) {
             if (o instanceof GuiButton && ((GuiButton) o).id == BUTTON_ID) return;
         }
+        lastButton = null;
         buttonList.add(new GuiButton(BUTTON_ID, x, y, 200, 20, LABEL));
     }
 
     @SubscribeEvent
     public void onAction(GuiScreenEvent.ActionPerformedEvent.Post event) {
         if (event.button == null || event.button.id != BUTTON_ID) return;
+        // 立即给出可见反馈；重建在主线程下一 tick 执行，这里只改按钮文字不会影响它
+        lastButton = event.button;
+        event.button.displayString = "§eReloading...";
         AudioDeviceFixer.requestManualReload("options screen button");
     }
 }

@@ -112,9 +112,47 @@ OriginalMod/decompiled/
 OriginalMod/*-deobf.jar
 .tools/
 OriginalMod/HBM-NTM-*.jar
+# HBM: Space 分支（X5645_H261）解包产物，同上
+OriginalMod/Space/extracted/
+OriginalMod/Space/decompiled/
+OriginalMod/Space/*-deobf.jar
+OriginalMod/Space/HBM-NTM-*.jar
 
 # HBM 上游源码/资源参考（不参与编译，来源于 OriginalMod/ 反编译产物）
 reference/
 
 # 运行时调试产物（mixin 导出等）
 run/.mixin.out/
+
+# 语言补丁生成器下载的 HBM 上游语言文件（可再生产）
+.tmp-lang/
+
+# 编译期 stub 的临时源码目录（产物为 libs/stubs/*.jar）
+.tmp-stubs/
+
+# 调研时从 HBM jar 提取的语言文件临时目录
+.tmp-jarlang/
+
+# 反编译与面板调研的临时目录
+.tmp-book/
+.tmp-rtty/
+
+# 手册译文源与素材备份（保留在磁盘，但不进版本库）
+.tmp-manual/
+
+# 历史版本对比用的临时 jar
+.tmp-hist/
+
+# OptiFine 官网 jar 与重映射产物（闭源模组，不进版本库）
+.tmp-optifine/
+
+# 其它一次性调研/调试临时目录（.tmp-hist/.tmp-perf/.tmp-manual 等）
+.tmp-*/
+
+# 上游模组的原始 jar 与反编译源码（第三方版权、体积巨大，不进版本库）
+OriginalMod/R/
+OriginalMod/Space/
+OriginalMod/Xarero/
+
+# 项目自带的构建/校验脚本虽然被上面的 *.sh 规则挡住，这些是要进版本库的
+!tools/*.sh

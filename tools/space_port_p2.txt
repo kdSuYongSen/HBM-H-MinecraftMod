@@ -1,0 +1,30 @@
+# P2 = P1：星球维度（世界生成核心 + mapgen + 月球 + 其余星球）
+# 依赖顺序：世界生成核心 → mapgen → 各星球 provider → PlanetGen
+
+# ===== 世界生成核心（上次因为缺星球方块被摘出去的）=====
+com/hbm/dim/ChunkProviderCelestial.java
+com/hbm/dim/WorldChunkManagerCelestial.java
+com/hbm/dim/GenLayerDiversify.java
+
+com/hbm/dim/noise/NoiseCaveGenerator.java
+com/hbm/dim/noise/MapGenVNoise.java
+
+com/hbm/world/gen/terrain/MapGenBubble.java
+
+# ===== 地形生成 =====
+com/hbm/dim/mapgen/MapGenCrater.java
+com/hbm/dim/mapgen/MapGenGreg.java
+com/hbm/dim/mapgen/MapgenRavineButBased.java
+com/hbm/dim/mapgen/MapGenPlateau.java
+com/hbm/dim/mapgen/MapGenTiltedSpires.java
+com/hbm/dim/mapgen/MapGenVanillaCaves.java
+com/hbm/dim/mapgen/MapGenVolcano.java
+com/hbm/dim/mapgen/ExperimentalCaveGenerator.java
+
+# ===== 月球 =====
+com/hbm/blocks/generic/BlockOre.java
+com/hbm/blocks/generic/BlockOreFluid.java
+com/hbm/dim/moon/WorldProviderMoon.java
+com/hbm/dim/moon/ChunkProviderMoon.java
+com/hbm/dim/moon/WorldGeneratorMoon.java
+com/hbm/dim/moon/BiomeGenMoon.java

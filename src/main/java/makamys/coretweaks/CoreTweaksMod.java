@@ -1,0 +1,137 @@
+package makamys.coretweaks;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLConstructionEvent;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.event.FMLServerStoppedEvent;
+import cpw.mods.fml.common.event.FMLServerStoppingEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
+import makamys.coretweaks.bugfix.DoubleEatFixer;
+import makamys.coretweaks.command.CoreTweaksCommand;
+import makamys.coretweaks.ducks.IChunkProviderClient;
+import makamys.coretweaks.optimization.ClientChunkMap;
+import makamys.coretweaks.optimization.JarDiscovererCache;
+import makamys.coretweaks.optimization.transformercache.lite.TransformerCache;
+import makamys.coretweaks.tweak.LoadLastWorldButton;
+import makamys.coretweaks.tweak.crashhandler.Crasher;
+import makamys.coretweaks.util.KeyboardUtil;
+import makamys.mclib.core.MCLib;
+import makamys.mclib.core.MCLibModules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ChunkProviderClient;
+import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.LongHashMap;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraftforge.client.ClientCommandHandler;
+
+/**
+ * CoreTweaks 的生命周期由 HBM-HashUP 的 IntegratedTweaks 桥接驱动。
+ * 这里不是独立的 {@code @Mod}，由 HashUP 转发生命周期，避免 ModList 出现额外条目。
+ */
+public class CoreTweaksMod
+{
+    private static List<IModEventListener> listeners = new ArrayList<>();
+    
+    public void onConstruction(FMLConstructionEvent event) {
+        MCLib.init();
+        
+        Config.reload();
+        
+        Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
+            @Override
+            public void run() {
+                listeners.forEach(l -> l.onShutdown());
+            }}, "CoreTweaks shutdown thread"));
+        
+        if(Config.transformerCache.isActive() && Config.transformerCacheMode == Config.TransformerCache.LITE) {
+            registerListener(TransformerCache.instance);
+        }
+        if(Config.jarDiscovererCache.isActive()) {
+            registerListener(JarDiscovererCache.instance);
+        }
+        if(Config.mainMenuContinueButton.isActive()) {
+            registerListener(LoadLastWorldButton.instance = new LoadLastWorldButton());
+        }
+    }
+    
+    public void preInit(FMLPreInitializationEvent event) {
+        // 已并入 HBM-HashUP，不再单独上报更新检查
+        listeners.forEach(l -> l.onPreInit(event));
+    }
+    
+    public void init(FMLInitializationEvent event) {
+        FMLCommonHandler.instance().bus().register(this);
+        
+        if(Config.coreTweaksCommand.isActive()) {
+            ClientCommandHandler.instance.registerCommand(new CoreTweaksCommand());
+        }
+        if(CoreTweaks.textureLoader != null) {
+            FMLCommonHandler.instance().bus().register(CoreTweaks.textureLoader);
+        }
+        if(Config.fixDoubleEat.isActive()) {
+            FMLCommonHandler.instance().bus().register(new DoubleEatFixer());
+        }
+        
+        listeners.forEach(l -> l.onInit(event));
+    }
+    
+    public void postInit(FMLPostInitializationEvent event) {
+        listeners.forEach(l -> l.onPostInit(event));
+    }
+    
+    public void onServerAboutToStart(FMLServerAboutToStartEvent event) {
+        Config.reload();
+        listeners.forEach(l -> l.onServerAboutToStart(event));
+    }
+    
+    public void onServerStarting(FMLServerStartingEvent event) {
+        listeners.forEach(l -> l.onServerStarting(event));
+    }
+    
+    public void onServerStarted(FMLServerStartedEvent event) {
+        listeners.forEach(l -> l.onServerStarted(event));
+    }
+    
+    public void onServerStopping(FMLServerStoppingEvent event) {
+        listeners.forEach(l -> l.onServerStopping(event));
+    }
+    
+    public void onServerStopped(FMLServerStoppedEvent event) {
+        listeners.forEach(l -> l.onServerStopped(event));
+    }
+    
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent event) {
+        if(Config.clientChunkMap.isActive()) {
+            WorldClient world = Minecraft.getMinecraft().theWorld;
+            if(world != null) {
+                IChunkProvider provider = world.getChunkProvider();
+                if(provider != null && provider instanceof ChunkProviderClient) {
+                    ChunkProviderClient cp = (ChunkProviderClient)provider;
+                    LongHashMap cm = ((IChunkProviderClient)cp).getChunkMapping();
+                    if(cm instanceof ClientChunkMap) {
+                        Entity player = Minecraft.getMinecraft().renderViewEntity;
+                        ((ClientChunkMap) cm).setCenter(((int)player.posX / 16), ((int)player.posZ / 16));
+                    }
+                }
+            }
+        }
+        
+        KeyboardUtil.tick();
+    }
+    
+    public void registerListener(IModEventListener listener) {
+        listeners.add(listener);
+    }
+}

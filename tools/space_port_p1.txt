@@ -1,0 +1,116 @@
+# P1 运载/轨道/天体闭包 — 移植清单（编译通过前不进源码树）
+#
+# 这批文件已用 tools/space_port.py 完整搬过一遍（包名/import/同包引用全部处理干净），
+# 卡在「主分支 API 与 Space 不一致」上，见 docs/Space版本内容清单与移植计划.md §6。
+# 补齐兼容层后用下面这条命令一次性恢复：
+#   python tools/space_port.py tools/space_port_p1.txt
+#
+# 文件数 68，约 7.5k 行。
+
+# ===== 天体核心 =====
+com/hbm/dim/CelestialBody.java
+com/hbm/dim/SolarSystem.java
+com/hbm/dim/SolarSystemWorldSavedData.java
+com/hbm/dim/CelestialBodyWorldSavedData.java
+com/hbm/dim/CelestialTeleporter.java
+com/hbm/dim/WorldProviderCelestial.java
+com/hbm/dim/BiomeGenBaseCelestial.java
+com/hbm/dim/WorldProviderEarth.java
+com/hbm/dim/WorldTypeTeleport.java
+com/hbm/dim/SkyProviderCelestial.java
+com/hbm/dim/trait/CelestialBodyTrait.java
+com/hbm/dim/trait/CBT_Atmosphere.java
+com/hbm/dim/trait/CBT_Water.java
+com/hbm/dim/trait/CBT_Temperature.java
+com/hbm/dim/trait/CBT_Bees.java
+com/hbm/dim/trait/CBT_Compromised.java
+com/hbm/dim/trait/CBT_Destroyed.java
+com/hbm/dim/trait/CBT_Dyson.java
+com/hbm/dim/trait/CBT_Impact.java
+com/hbm/dim/trait/CBT_Invasion.java
+com/hbm/dim/trait/CBT_Lights.java
+com/hbm/dim/trait/CBT_War.java
+
+# ===== 轨道站 / 火箭 =====
+com/hbm/items/weapon/ItemCustomMissilePart.java
+com/hbm/render/util/MissilePart.java
+com/hbm/render/util/MissilePronter.java
+com/hbm/render/util/BeamPronter.java
+com/hbm/render/shader/Shader.java
+com/hbm/dim/orbit/OrbitalStation.java
+com/hbm/dim/orbit/WorldProviderOrbit.java
+com/hbm/dim/orbit/BiomeGenOrbit.java
+com/hbm/dim/orbit/ChunkProviderOrbit.java
+com/hbm/dim/orbit/SkyProviderOrbit.java
+com/hbm/handler/atmosphere/IPlantableBreathing.java
+com/hbm/entity/missile/EntityRideableRocket.java
+com/hbm/entity/missile/EntityCombatDropPod.java
+com/hbm/entity/mob/siege/EntitySiegeUFO.java
+com/hbm/entity/effect/EntityDepress.java
+com/hbm/items/ItemVOTVdrive.java
+com/hbm/items/weapon/ItemCustomRocket.java
+com/hbm/handler/RocketStruct.java
+com/hbm/handler/ThreeInts.java
+com/hbm/blocks/machine/CombatDropPod.java
+com/hbm/blocks/bomb/LaunchPadRocket.java
+com/hbm/blocks/machine/BlockOrbitalStation.java
+com/hbm/blocks/machine/BlockOrbitalStationComputer.java
+com/hbm/blocks/machine/BlockOrbitalStationLauncher.java
+com/hbm/tileentity/machine/TileEntityOrbitalStation.java
+com/hbm/tileentity/machine/TileEntityOrbitalStationComputer.java
+com/hbm/tileentity/machine/TileEntityOrbitalStationLauncher.java
+com/hbm/tileentity/bomb/TileEntityLaunchPadRocket.java
+com/hbm/tileentity/machine/storage/TileEntityCombatDropPod.java
+com/hbm/tileentity/machine/TileEntityDysonReceiver.java
+com/hbm/tileentity/IDysonConverter.java
+com/hbm/inventory/SlotRocket.java
+com/hbm/inventory/SlotLayer.java
+com/hbm/inventory/container/ContainerOrbitalStationComputer.java
+com/hbm/inventory/container/ContainerOrbitalStationLauncher.java
+com/hbm/inventory/container/ContainerLaunchPadRocket.java
+com/hbm/inventory/gui/GUIOrbitalStationComputer.java
+com/hbm/inventory/gui/GUIOrbitalStationLauncher.java
+com/hbm/inventory/gui/GUILaunchPadRocket.java
+com/hbm/inventory/gui/GuiInfoContainerLayered.java
+com/hbm/packet/GuiLayerPacket.java
+com/hbm/packet/toclient/EntityBufPacket.java
+com/hbm/saveddata/satellites/Satellite.java
+com/hbm/saveddata/satellites/SatelliteWar.java
+com/hbm/saveddata/satellites/SatelliteDysonRelay.java
+
+com/hbm/render/entity/rocket/RenderCombatDropPod.java
+com/hbm/render/entity/rocket/RenderRocketCustom.java
+com/hbm/render/entity/rocket/part/RenderDropPod.java
+com/hbm/render/entity/rocket/part/RenderRocketPart.java
+
+com/hbm/saveddata/SatelliteSavedData.java
+com/hbm/saveddata/satellites/SatelliteMapper.java
+com/hbm/saveddata/satellites/SatelliteScanner.java
+com/hbm/saveddata/satellites/SatelliteRadar.java
+com/hbm/saveddata/satellites/SatelliteLaser.java
+com/hbm/saveddata/satellites/SatelliteResonator.java
+com/hbm/saveddata/satellites/SatelliteRelay.java
+com/hbm/saveddata/satellites/SatelliteMiner.java
+com/hbm/saveddata/satellites/SatelliteLunarMiner.java
+com/hbm/saveddata/satellites/SatelliteHorizons.java
+com/hbm/saveddata/satellites/SatelliteRailgun.java
+com/hbm/items/machine/ItemSatellite.java
+
+# ===== 大气 / 配方 / 爆炸 =====
+com/hbm/handler/atmosphere/IAtmosphereProvider.java
+com/hbm/handler/atmosphere/IBlockSealable.java
+com/hbm/handler/atmosphere/AtmosphereBlob.java
+com/hbm/handler/atmosphere/ChunkAtmosphereHandler.java
+com/hbm/handler/atmosphere/ChunkAtmosphereManager.java
+com/hbm/inventory/recipes/AtmosphereRecipes.java
+com/hbm/explosion/vanillant/standard/CustomDamageHandlerDyson.java
+com/hbm/inventory/fluid/trait/FT_Gaseous.java
+com/hbm/util/AdjacencyGraph.java
+
+# ===== API =====
+api/hbm/tile/IPropulsion.java
+api/hbm/fluid/IFluidStandardReceiver.java
+api/hbm/fluid/IFluidStandardSender.java
+api/hbm/fluid/IFluidStandardTransceiver.java
+api/hbm/fluid/IFluidConnector.java
+api/hbm/fluid/IFluidConnectorBlock.java

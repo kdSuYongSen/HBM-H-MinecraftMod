@@ -1,0 +1,71 @@
+// 移植自 HBM: Space 1.0.27_X5645_H261: com/hbm/dim/WorldGenLiquidsCelestial.java（1:1，仅重写包名）
+package com.hbm.hashup.space.dim;
+
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.WorldGenerator;
+
+public class WorldGenLiquidsCelestial extends WorldGenerator {
+   private final Block liquidBlock;
+   private final Block targetBlock;
+
+   public WorldGenLiquidsCelestial(Block liquidBlock, Block targetBlock) {
+      this.liquidBlock = liquidBlock;
+      this.targetBlock = targetBlock;
+   }
+
+   public boolean generate(World world, Random rand, int x, int y, int z) {
+      if (world.getBlock(x, y + 1, z) != this.targetBlock) {
+         return false;
+      } else if (world.getBlock(x, y - 1, z) != this.targetBlock) {
+         return false;
+      } else if (world.getBlock(x, y, z).getMaterial() != Material.air && world.getBlock(x, y, z) != this.targetBlock) {
+         return false;
+      } else {
+         int l = 0;
+         if (world.getBlock(x - 1, y, z) == this.targetBlock) {
+            l++;
+         }
+
+         if (world.getBlock(x + 1, y, z) == this.targetBlock) {
+            l++;
+         }
+
+         if (world.getBlock(x, y, z - 1) == this.targetBlock) {
+            l++;
+         }
+
+         if (world.getBlock(x, y, z + 1) == this.targetBlock) {
+            l++;
+         }
+
+         int i1 = 0;
+         if (world.isAirBlock(x - 1, y, z)) {
+            i1++;
+         }
+
+         if (world.isAirBlock(x + 1, y, z)) {
+            i1++;
+         }
+
+         if (world.isAirBlock(x, y, z - 1)) {
+            i1++;
+         }
+
+         if (world.isAirBlock(x, y, z + 1)) {
+            i1++;
+         }
+
+         if (l == 3 && i1 == 1) {
+            world.setBlock(x, y, z, this.liquidBlock, 0, 2);
+            world.scheduledUpdatesAreImmediate = true;
+            this.liquidBlock.updateTick(world, x, y, z, rand);
+            world.scheduledUpdatesAreImmediate = false;
+         }
+
+         return true;
+      }
+   }
+}

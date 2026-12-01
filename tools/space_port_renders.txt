@@ -1,0 +1,12 @@
+# 工业批机器的 TESR
+com/hbm/render/tileentity/RenderAlkylation.java
+com/hbm/render/tileentity/RenderCryoDistill.java
+com/hbm/render/tileentity/RenderHydroponic.java
+com/hbm/render/tileentity/RenderITER.java
+com/hbm/render/tileentity/RenderMagma.java
+com/hbm/render/tileentity/RenderMilkReformer.java
+com/hbm/render/tileentity/RenderPlasmaHeater.java
+com/hbm/render/tileentity/RenderRadiator.java
+com/hbm/render/tileentity/RenderRocketAssembly.java
+com/hbm/render/tileentity/RenderSolarPanel.java
+com/hbm/render/tileentity/RenderVacuumCircuit.java

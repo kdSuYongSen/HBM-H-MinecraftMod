@@ -1,0 +1,12 @@
+
+    public void pushScissor(int x, int y, int width, int height) {
+        net.minecraft.client.gui.ScaledResolution res =
+            new net.minecraft.client.gui.ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
+        int scale = res.getScaleFactor();
+        org.lwjgl.opengl.GL11.glEnable(3089);
+        org.lwjgl.opengl.GL11.glScissor((this.guiLeft + x) * scale, (this.guiTop + this.ySize - y - height) * scale, width * scale, height * scale);
+    }
+
+    public void popScissor() {
+        org.lwjgl.opengl.GL11.glDisable(3089);
+    }

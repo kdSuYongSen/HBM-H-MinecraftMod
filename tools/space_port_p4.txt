@@ -1,0 +1,18 @@
+# P4 = P3 第一批：大气工程机器
+com/hbm/blocks/generic/BlockAirPump.java
+com/hbm/blocks/generic/BlockAirScrubber.java
+com/hbm/blocks/machine/AtmoTower.java
+com/hbm/blocks/machine/BlockAtmosphereEditor.java
+com/hbm/blocks/machine/BlockAtmosphericCompressor.java
+com/hbm/blocks/machine/MachineAtmosphericEmitter.java
+com/hbm/tileentity/machine/TileEntityAirPump.java
+com/hbm/tileentity/machine/TileEntityAirScrubber.java
+com/hbm/tileentity/machine/TileEntityAtmoTower.java
+com/hbm/tileentity/machine/TileEntityAtmosphericCompressor.java
+com/hbm/tileentity/machine/TileEntityAtmosphericEmitter.java
+com/hbm/items/tool/ItemAtmosphereScanner.java
+com/hbm/render/tileentity/RenderAirScrubber.java
+com/hbm/render/tileentity/RenderAtmoTower.java
+com/hbm/render/tileentity/RenderAtmosphericCompressor.java
+com/hbm/render/tileentity/RenderAtmosphericEmitter.java
+com/hbm/inventory/fluid/trait/FT_Polluting.java

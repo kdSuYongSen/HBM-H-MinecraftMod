@@ -48,4 +48,34 @@ dependencies {
     // JNA：alcReopenDeviceSOFT 无缝音频切换需要按符号名解析 OpenAL 扩展函数。
     // 不 relocate（Audio 代码按 com.sun.jna 原始类名反射调用），不 minimize。
     shadowImplementation("net.java.dev.jna:jna:5.6.0")
+
+    // ===== 内嵌 CoreTweaks / Neodymium 的编译期依赖 =====
+    // Lombok：两个组件的源码使用了 @Getter/@NoArgsConstructor/val/@SneakyThrows 等注解，
+    // 仅在编译期需要，不进入产物。
+    compileOnly("org.projectlombok:lombok:1.18.30")
+    annotationProcessor("org.projectlombok:lombok:1.18.30")
+
+    // Kryo 5：CoreTweaks 的 transformer cache 用它做序列化（该组件默认关闭）。
+    // 上游源码 import 的是 shadow relocate 后的 com.esotericsoftware.kryo.kryo5.*，
+    // 我们已把源码 import 改回原始包名 com.esotericsoftware.kryo.*，因此这里直接打包即可。
+    shadowImplementation("com.esotericsoftware:kryo:5.6.0")
+
+    // FastCraft 可选优化 mixin 的编译期占位类（fastcraft.ab / fastcraft.ah）。
+    // 仅用于让 Mixin 注解处理器解析 @Redirect 目标；不打进最终 jar，避免与真实 FastCraft 冲突。
+    compileOnly(files("libs/stubs/fastcraft-stub.jar"))
+
+    // OpenComputers API 编译桩：Space 移植过来的机器直接 implements li.cil.oc.api.network.SimpleComponent
+    // 并用 @Callback 暴露方法，编译期需要这些类型。运行时由玩家安装的 OC 提供，不打进 jar。
+    compileOnly(files("libs/stubs/opencomputers-stub.jar"))
+
+    // NEI / CodeChickenCore 编译依赖：ITER 的 NEI 配方页要继承 HBM 的 NEIUniversalHandler。
+    // 直接用 run/client/mods 里那对 jar（与玩家实际版本一致），只参与编译，不打进 jar。
+    // NEI 缺失时 IterNeiIntegration 不会被类加载，所以不是硬依赖。
+    compileOnly(files("libs/compileonly/NotEnoughItems-2.9.10-GTNH-dev.jar", "libs/compileonly/CodeChickenCore-1.4.22-dev.jar"))
+    // NEI API 编译桩：HBM 本体的 GUI 基类实现了 codechicken.nei.api.INEIGuiHandler，
+    // 继承它会要求编译期能解析该接口。本项目不依赖 NEI，运行时由玩家安装的 NEI 提供。
+    compileOnly(files("libs/stubs/nei-stub.jar"))
+    // Inventory Tweaks API 编译桩：Space 的箱子容器带 @ChestContainer 注解，
+    // 运行时若装了该模组会真正生效，不打进 jar。
+    compileOnly(files("libs/stubs/invtweaks-stub.jar"))
 }

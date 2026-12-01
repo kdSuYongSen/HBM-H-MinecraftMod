@@ -1,10 +1,7 @@
 package com.hbm.hashup.audio;
 
 import java.lang.reflect.Field;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.lang.reflect.Method;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundCategory;
@@ -27,8 +24,9 @@ import cpw.mods.fml.relauncher.SideOnly;
  * <ol>
  * <li><b>无缝层</b>：设备变化时优先用 {@link AlcReopenSoft}（ALC_SOFT_reopen_device）——
  *     不销毁 device/context/source，正在播放的声音从断点继续。</li>
- * <li><b>兼容层</b>：扩展不可用时，把 {@link SoundManager#reloadSoundSystem()} 丢到<b>后台单线程</b>执行，
- *     这样 unload/cleanup 的阻塞不会拖垮游戏主线程（原版是主线程同步调用）。</li>
+ * <li><b>兼容层</b>：扩展不可用时，在主线程重建 {@link SoundManager}。OpenAL 的 context 是线程绑定的，
+ *     {@code AL.destroy()} / {@code AL.create()} 必须在主线程执行，否则设备不会真正重新打开
+ *     （早前放后台线程，表现为「点了重载没反应」）。</li>
  * <li><b>手动层</b>：{@link #requestManualReload(String)} 供选项界面的按钮调用，自动检测因驱动失效时的兜底。</li>
  * </ol>
  *
@@ -47,18 +45,6 @@ public final class AudioDeviceFixer {
 
     /** GUI 按钮等外部入口通过它触发手动重载。 */
     private static volatile AudioDeviceFixer instance;
-
-    /** 后台单线程：所有 SoundManager 重建都在这里跑，绝不占用主线程。 */
-    private static final ExecutorService REPAIR_THREAD = Executors.newSingleThreadExecutor(new ThreadFactory() {
-        private final AtomicInteger n = new AtomicInteger();
-
-        @Override
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r, "HBM-HashUP Audio Repair #" + n.incrementAndGet());
-            t.setDaemon(true);
-            return t;
-        }
-    });
 
     private int tickCounter;
     private int cooldown;
@@ -94,7 +80,7 @@ public final class AudioDeviceFixer {
         if (soundManager() == null) return;
 
         boolean contextAlive = isContextAlive();
-        String devices = queryDeviceList();
+        String devices = deviceSignature();
 
         // debugLogging 打开时，启动约 10 秒后强制走一次完整修复链路，方便无硬件验证
         if (Config.debugLogging && tickCounter > 200 && !debugRepairDone) {
@@ -136,7 +122,8 @@ public final class AudioDeviceFixer {
     }
 
     /**
-     * 手动重载入口（选项界面按钮调用）。绕过自动防抖冷却，但受窗口次数限制保护。
+     * 手动重载入口（选项界面按钮调用）。<b>无视自动防抖冷却与窗口限流</b>，
+     * 确保用户点一次就一定执行一次。
      */
     public static void requestManualReload(String reason) {
         AudioDeviceFixer self = instance;
@@ -144,21 +131,26 @@ public final class AudioDeviceFixer {
             HashUP.LOG.warn("[audio] manual reload requested but fixer is not registered");
             return;
         }
-        self.repair("manual: " + reason);
+        HashUP.LOG.info("[audio] manual reload requested: {}", reason);
+        self.repair("manual: " + reason, true);
     }
 
     /**
-     * 修复主流程：先无缝重开，失败则后台重建。
+     * 修复主流程：先无缝重开，失败则在主线程重建。
      */
     private void repair(String reason) {
-        if (cooldown > 0) return;
+        repair(reason, false);
+    }
+
+    private void repair(String reason, boolean force) {
+        if (cooldown > 0 && !force) return;
 
         long now = System.currentTimeMillis();
         if (windowStart == 0 || now - windowStart > WINDOW * 50L) {
             windowStart = now;
             windowRepairs = 0;
         }
-        if (windowRepairs >= MAX_REPAIRS) {
+        if (windowRepairs >= MAX_REPAIRS && !force) {
             HashUP.LOG.warn("[audio] too many repairs in a short window, backing off (last reason: {})", reason);
             cooldown = REPAIR_COOLDOWN * 4;
             return;
@@ -173,6 +165,7 @@ public final class AudioDeviceFixer {
                 windowRepairs++;
                 sawLiveContext = true;
                 cooldown = REPAIR_COOLDOWN;
+                AudioReloadGuiHandler.notifyReloadFinished();
                 return;
             }
             HashUP.LOG.info("[audio] seamless reopen unavailable ({}), falling back to sound system rebuild", result);
@@ -183,14 +176,29 @@ public final class AudioDeviceFixer {
         cooldown = REPAIR_COOLDOWN;
     }
 
-    /** 把 SoundManager 重建丢到后台线程。原版是主线程同步调用，设备断开时会明显卡顿。 */
-    private void scheduleRebuild(String reason) {
-        REPAIR_THREAD.execute(new Runnable() {
+    /**
+     * 在主线程重建 SoundManager。
+     *
+     * <p>OpenAL 的 context 是<b>线程绑定</b>的，{@code AL.destroy()} / {@code AL.create()}
+     * 必须在创建 context 的线程（主线程）执行。早前把重建丢到后台线程，
+     * 结果是 {@code reloadSoundSystem()} 表面成功、但 OpenAL 并未真正重新打开设备，
+     * 表现为「点了重载/切换设备没反应」。</p>
+     *
+     * <p>通过 {@code Minecraft.addScheduledTask} 排到主线程下一 tick 执行，
+     * 避免在事件回调里同步阻塞。</p>
+     */
+    private void scheduleRebuild(final String reason) {
+        final String deviceBefore = queryDeviceList();
+        runOnMainThread(new Runnable() {
             @Override
             public void run() {
                 SoundManager sm = soundManager();
-                if (sm == null) return;
-                HashUP.LOG.info("[audio] rebuilding sound system on worker thread ({})", reason);
+                if (sm == null) {
+                    HashUP.LOG.warn("[audio] rebuild skipped: SoundManager unavailable");
+                    return;
+                }
+                HashUP.LOG.info("[audio] rebuilding sound system on main thread ({}) device before: {}",
+                    reason, deviceBefore);
                 try {
                     // public API：stopAllSounds + sndSystem.cleanup() + 新 SoundSystemStarterThread + SoundLoadEvent
                     sm.reloadSoundSystem();
@@ -198,12 +206,35 @@ public final class AudioDeviceFixer {
                     // 新 SoundSystem 异步启动，音量要等它 loaded 之后再补
                     pendingVolumeRestoreAt = tickCounter + 40;
                     sawLiveContext = false;
-                    HashUP.LOG.info("[audio] sound system rebuilt");
+                    HashUP.LOG.info("[audio] sound system rebuilt, device after: {}", queryDeviceList());
                 } catch (Throwable t) {
                     HashUP.LOG.warn("[audio] sound system rebuild failed", t);
+                } finally {
+                    // 无论成功失败都恢复按钮文字，避免一直停在 "Reloading..."
+                    AudioReloadGuiHandler.notifyReloadFinished();
                 }
             }
         });
+    }
+
+    /** 把任务排到主线程执行；拿不到调度 API 时退回当前线程。 */
+    private static void runOnMainThread(final Runnable task) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null) {
+            task.run();
+            return;
+        }
+        // 开发环境为 MCP 名 addScheduledTask，生产环境为 srg 名 func_152344_a，两者都试
+        for (String name : new String[] { "addScheduledTask", "func_152344_a" }) {
+            try {
+                Method m = Minecraft.class.getMethod(name, Runnable.class);
+                m.invoke(mc, task);
+                return;
+            } catch (Throwable ignored) {
+                // 尝试下一个名字
+            }
+        }
+        task.run();
     }
 
     /** 重新应用分类音量：reload 只恢复主音量，其他分类需按 GameSettings 重放。 */
@@ -214,7 +245,7 @@ public final class AudioDeviceFixer {
                 float level = mc.gameSettings.getSoundLevel(category);
                 sm.setSoundCategoryVolume(category, level);
             }
-            HashUP.LOG.info("[audio] sound levels restored");
+            HashUP.LOG.info("[audio] sound levels restored (current device: {})", queryDeviceList());
         } catch (Throwable t) {
             HashUP.LOG.warn("[audio] failed to restore sound levels", t);
         }
@@ -235,6 +266,28 @@ public final class AudioDeviceFixer {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    /**
+     * 全部可用设备名列表（{@code ALC_ALL_DEVICES_SPECIFIER = 0x1013}，需 {@code ALC_ENUMERATE_ALL_EXT}）。
+     *
+     * <p>OpenAL Soft 用它枚举当前所有输出设备；插拔耳机/显示器时该列表会变化。
+     * 这比单纯的「默认设备名」可靠——后者在系统切换默认设备后往往不更新
+     * （SoundSwitcher 作者也注明动态检测默认设备变化「极其复杂」而放弃）。</p>
+     */
+    private static String queryAllDevices() {
+        try {
+            return ALC10.alcGetString(null, 0x1013);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 设备签名 = 默认设备名 + 全部设备列表；任一变化都视为设备环境变化。 */
+    private static String deviceSignature() {
+        String def = queryDeviceList();
+        String all = queryAllDevices();
+        return (def == null ? "?" : def) + '|' + (all == null ? "?" : all);
     }
 
     /** 按字段类型找 SoundManager，不依赖任何混淆名，dev 与线上通用。 */

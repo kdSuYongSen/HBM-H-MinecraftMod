@@ -1,0 +1,46 @@
+# P5：生物批次（entity.mob 12 + ai 6 + 模型 8 + 渲染 8）
+# 清单路径相对 OriginalMod/Space/decompiled
+
+# ---- 接口 / 基类 ----
+com/hbm/entity/mob/IEntityEnumMulti.java
+
+# ---- AI ----
+com/hbm/entity/mob/ai/EntityAIBehemothGun.java
+com/hbm/entity/mob/ai/EntityAIStepTowardsTarget.java
+com/hbm/entity/mob/ai/EntityAISwimAway.java
+com/hbm/entity/mob/ai/EntityAISwimmingVTwo.java
+com/hbm/entity/mob/ai/EntityAITankshell.java
+com/hbm/entity/mob/ai/EntityMoonWalkHelper.java
+
+# ---- 生物 ----
+com/hbm/entity/mob/EntityFish.java
+com/hbm/entity/mob/EntityScrapFish.java
+com/hbm/entity/mob/EntityScutterfish.java
+com/hbm/entity/mob/EntitySifterEel.java
+com/hbm/entity/mob/EntityDepthSquid.java
+com/hbm/entity/mob/EntityScuttlecrab.java
+com/hbm/entity/mob/EntityMoonCow.java
+com/hbm/entity/mob/EntityCreeperFlesh.java
+com/hbm/entity/mob/EntityTankbot.java
+com/hbm/entity/mob/EntityWarBehemoth.java
+com/hbm/entity/mob/EntityBFAngel.java
+
+# ---- 模型 ----
+com/hbm/render/model/ModelDepthSquid.java
+com/hbm/render/model/ModelEel.java
+com/hbm/render/model/ModelMoonCow.java
+com/hbm/render/model/ModelPylon.java
+com/hbm/render/model/ModelScrapFish.java
+com/hbm/render/model/ModelScutter.java
+com/hbm/render/model/ModelScuttlecrab.java
+com/hbm/render/model/ModelSifterEel.java
+
+# ---- 渲染 ----
+com/hbm/render/entity/mob/RenderBFA.java
+com/hbm/render/entity/mob/RenderBehemoth.java
+com/hbm/render/entity/mob/RenderEntityMulti.java
+com/hbm/render/entity/mob/RenderMoonCow.java
+com/hbm/render/entity/mob/RenderScutter.java
+com/hbm/render/entity/mob/RenderSiegeUFO.java
+com/hbm/render/entity/mob/RenderSifterEel.java
+com/hbm/render/entity/mob/RenderTankbot.java

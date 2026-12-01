@@ -1,0 +1,39 @@
+# P0 基础层：天体系统核心 — 移植清单
+# 每行一个 Space 反编译源码相对路径，作为进度记录；`#` 开头为注释。
+#
+# 依赖顺序（编译驱动）：
+#   数学/噪声/配置  ← 天体特性 ← CelestialBody ← SolarSystem ← 维度
+# CelestialBody 直接引用 OrbitalStation / ItemVOTVdrive / AtmosphereRecipes，
+# 所以天体特性与 CelestialBody 必须等 P2 的轨道站与火箭那一簇一起进来才能编译。
+
+# ===== 数学 / 噪声 =====
+com/hbm/util/BobMathUtil.java
+com/hbm/util/Complex.java
+com/hbm/util/AstronomyUtil.java
+com/hbm/dim/noise/SimplexNoiseSampler.java
+com/hbm/dim/noise/PerlinNoiseSampler.java
+com/hbm/dim/noise/OctavePerlinNoiseSampler.java
+com/hbm/dim/noise/DoublePerlinNoiseSampler.java
+com/hbm/dim/noise/PerlinFestival.java
+
+# ===== 配置 =====
+com/hbm/config/SpaceConfig.java
+com/hbm/dim/BiomeCollisionException.java
+
+# ===== 流体特性 =====
+com/hbm/inventory/fluid/trait/FT_Rocket.java
+
+# ===== 天体特性（等 CelestialBody，暂缓）=====
+# com/hbm/inventory/fluid/trait/FT_Gaseous.java
+# com/hbm/dim/trait/CelestialBodyTrait.java
+# com/hbm/dim/trait/CBT_Atmosphere.java
+# com/hbm/dim/trait/CBT_Water.java
+# com/hbm/dim/trait/CBT_Temperature.java
+# com/hbm/dim/trait/CBT_Bees.java
+# com/hbm/dim/trait/CBT_Compromised.java
+# com/hbm/dim/trait/CBT_Destroyed.java
+# com/hbm/dim/trait/CBT_Dyson.java
+# com/hbm/dim/trait/CBT_Impact.java
+# com/hbm/dim/trait/CBT_Lights.java
+# com/hbm/dim/trait/CBT_War.java
+# CBT_Invasion 另需 EntityCombatDropPod / 寄生体，随 P5

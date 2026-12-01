@@ -1,0 +1,23 @@
+
+    // ===== 兼容层：主分支的 IFluidReceiverMK2 没有 trySubscribe 的 default 方法 =====
+    default void trySubscribe(FluidType type, net.minecraft.world.World world, net.minecraft.util.Vec3 pos, net.minecraftforge.common.util.ForgeDirection dir) {
+        this.trySubscribe(type, world, (int) pos.xCoord, (int) pos.yCoord, (int) pos.zCoord, dir);
+    }
+
+    default void trySubscribe(FluidType type, net.minecraft.world.World world, com.hbm.util.fauxpointtwelve.DirPos pos) {
+        this.trySubscribe(type, world, pos.getX(), pos.getY(), pos.getZ(), pos.getDir());
+    }
+
+    default void trySubscribe(FluidType type, net.minecraft.world.World world, int x, int y, int z, net.minecraftforge.common.util.ForgeDirection dir) {
+        net.minecraft.tileentity.TileEntity te = api.hbm.tile.ILoadedTile.TileAccessCache.getTileOrCache(world, x, y, z);
+        if (te instanceof api.hbm.fluidmk2.IFluidConnectorMK2) {
+            api.hbm.fluidmk2.IFluidConnectorMK2 con = (api.hbm.fluidmk2.IFluidConnectorMK2) te;
+            if (!con.canConnect(type, dir.getOpposite())) {
+                return;
+            }
+            com.hbm.uninos.GenNode node = com.hbm.uninos.UniNodespace.getNode(world, x, y, z, type.getNetworkProvider());
+            if (node != null && node.net != null) {
+                node.net.addReceiver(this);
+            }
+        }
+    }

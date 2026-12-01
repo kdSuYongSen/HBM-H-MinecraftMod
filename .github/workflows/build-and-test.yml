@@ -2,10 +2,10 @@
 name: Build and test
 
 on:
-  pull_request:
-    branches: [ master, main ]
-  push:
-    branches: [ master, main ]
+  # 本仓库不包含 HBM（hbm）的 jar：它是硬前置，体积大且版权归上游，
+  # 只放在本地编译（见 dependencies.gradle 的 OriginalMod/…）。所以 CI 里跑不了完整构建，
+  # 改成手动触发，避免每次 push 都亮红叉。本地验证请用 `./gradlew build`。
+  workflow_dispatch:
 
 jobs:
   build-and-test:

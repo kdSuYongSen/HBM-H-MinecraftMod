@@ -4,17 +4,24 @@
     {
       "modid": "${modId}",
       "name": "${modName}",
-      "description": "Extension mod for Hbm's Nuclear Tech (requires hbm). Adds tweaks and compatibility without shipping HBM content.",
+      "description": "An addon for Hbm's Nuclear Tech (requires hbm). Adds audio hot-plug fixes, entity render distance control, chunk preloading, door animation/sound fixes, a startup/settings GUI, localization patches, inventory sorting (a 1:1 port of Inventory Tweaks 1.59 with middle-click copy taking priority over sorting), optional CoreTweaks/Neodymium integration, BetterFPS-style math algorithms and OptiFine profile detection. Does not ship HBM code or assets. License: GPL-3.0. Bundled third-party components: CoreTweaks (MIT), Neodymium (LGPL-3.0), MCLib (Unlicense), Kryo (BSD-3-Clause), JNA (LGPL-2.1/Apache-2.0), Objenesis (Apache-2.0). See META-INF/THIRD-PARTY-NOTICES.txt inside the jar.",
       "version": "${modVersion}",
-      "mcversion": "${minecraftVersion}",
-      "url": "",
+      "mcversion": "1.7.10",
+      "url": "https://github.com/kdSuYongSen/HBM-H-MinecraftMod",
       "updateUrl": "",
-      "credits": "HBM-HashUP is an addon for Hbm's Nuclear Tech by HbMinecraft and its contributors.",
-      "logoFile": "",
+      "authorList": [
+        "HBM-HashUP contributors"
+      ],
+      "credits": "HBM-HashUP is an addon for Hbm's Nuclear Tech by HbMinecraft and its contributors (GPL-3.0). Bundles CoreTweaks and Neodymium by makamys (MIT / LGPL-3.0), MCLib by makamys (Unlicense), Kryo by Esoteric Software (BSD-3-Clause), JNA (LGPL-2.1/Apache-2.0), Objenesis (Apache-2.0). ReactionIndustry components by kdSYS (MIT). Build scaffolding by GTNewHorizons (LGPL-3.0). Math algorithms ported from BetterFPS by Guilherme Chaguri (LGPL-2.1). Inventory sorting ported from Inventory Tweaks by Jimeo Wan / Kobata (MIT).",
+      "logoFile": "Main_P.png",
       "screenshots": [],
       "parent": "",
-      "requiredMods": ["hbm"],
-      "dependencies": ["hbm"],
+      "requiredMods": [
+        "hbm"
+      ],
+      "dependencies": [
+        "hbm"
+      ],
       "dependants": [],
       "useDependencyInformation": true
     }
