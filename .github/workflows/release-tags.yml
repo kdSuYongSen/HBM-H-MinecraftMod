@@ -2,8 +2,9 @@
 name: Release tagged build
 
 on:
-  push:
-    tags: [ '*' ]
+  # 打 tag 时不自动发布：CI 里没有 HBM 的 jar，构建必然失败（见 build-and-test.yml 的说明）。
+  # Release 由本地构建产物手工上传；等哪天 CI 能拿到 HBM 依赖再改回 tags: [ '*' ]。
+  workflow_dispatch:
 
 permissions:
   contents: write
